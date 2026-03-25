@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kas OMK St. Carolus Houben</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-24">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white p-6 rounded-b-[2rem] shadow-lg sticky top-0 z-10">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <p class="text-blue-100 text-sm">Salam Orang Muda!</p>
+                <h1 class="text-xl font-bold">Kas OMK St. Carolus</h1>
+            </div>
+            <div class="bg-white/20 p-2 rounded-full">
+                <i data-lucide="cross" class="w-6 h-6 text-white"></i>
+            </div>
+        </div>
+        
+        <!-- Total Saldo Card -->
+        <div class="bg-white text-slate-800 p-4 rounded-2xl shadow-md mt-2">
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Total Saldo Saat Ini</p>
+            <h2 id="total-saldo" class="text-3xl font-bold text-blue-800">Rp 0</h2>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-4 space-y-6">
+        
+        <!-- Summary Stats -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-green-100 p-4 rounded-2xl border border-green-200">
+                <div class="flex items-center gap-2 mb-1">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-green-600"></i>
+                    <span class="text-xs font-semibold text-green-700">Pemasukan</span>
+                </div>
+                <p id="total-masuk" class="font-bold text-green-800 text-sm">Rp 0</p>
+            </div>
+            <div class="bg-red-100 p-4 rounded-2xl border border-red-200">
+                <div class="flex items-center gap-2 mb-1">
+                    <i data-lucide="trending-down" class="w-4 h-4 text-red-600"></i>
+                    <span class="text-xs font-semibold text-red-700">Pengeluaran</span>
+                </div>
+                <p id="total-keluar" class="font-bold text-red-800 text-sm">Rp 0</p>
+            </div>
+        </div>
+
+        <!-- Section Title -->
+        <div>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg">Riwayat Transaksi</h3>
+                <button onclick="clearData()" class="text-xs text-red-500 font-medium">Hapus Semua</button>
+            </div>
+            
+            <!-- List Transaksi -->
+            <div id="transaction-list" class="space-y-3">
+                <!-- Data akan muncul di sini via JS -->
+                <div class="text-center py-10 text-slate-400 italic text-sm">Belum ada transaksi...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Form (Hidden by default) -->
+    <div id="modal-form" class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in slide-in-from-bottom duration-300">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Catat Kas Baru</h3>
+                <button onclick="toggleModal()" class="p-2"><i data-lucide="x"></i></button>
+            </div>
+            
+            <form id="kas-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Transaksi</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="masuk" checked class="hidden peer">
+                            <div class="text-center p-3 border-2 rounded-xl peer-checked:bg-green-50 peer-checked:border-green-500 peer-checked:text-green-700 font-semibold transition-all">
+                                Pemasukan
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="type" value="keluar" class="hidden peer">
+                            <div class="text-center p-3 border-2 rounded-xl peer-checked:bg-red-50 peer-checked:border-red-500 peer-checked:text-red-700 font-semibold transition-all">
+                                Pengeluaran
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Jumlah (Rp)</label>
+                    <input type="number" id="amount" placeholder="Contoh: 50000" class="w-full p-3 bg-slate-100 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Keterangan / Sumber</label>
+                    <input type="text" id="note" placeholder="Contoh: Iuran Mingguan / Beli Lilin" class="w-full p-3 bg-slate-100 border-none rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" required>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-blue-800 transition-colors">
+                    Simpan Transaksi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-6 py-3 safe-area-bottom z-40">
+        <div class="flex justify-between items-center max-w-md mx-auto">
+            <div class="text-blue-700 flex flex-col items-center">
+                <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+                <span class="text-[10px] mt-1 font-bold">Dashboard</span>
+            </div>
+            
+            <!-- FAB (Floating Action Button) -->
+            <button onclick="toggleModal()" class="bg-blue-700 text-white p-4 rounded-full -mt-12 shadow-xl ring-4 ring-white active:scale-95 transition-transform">
+                <i data-lucide="plus" class="w-6 h-6"></i>
+            </button>
+
+            <div class="text-slate-400 flex flex-col items-center">
+                <i data-lucide="info" class="w-6 h-6"></i>
+                <span class="text-[10px] mt-1 font-bold">Tentang</span>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        let transactions = JSON.parse(localStorage.getItem('kas_omk_data')) || [];
+
+        function toggleModal() {
+            const modal = document.getElementById('modal-form');
+            modal.classList.toggle('hidden');
+        }
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(number);
+        }
+
+        function updateUI() {
+            const listContainer = document.getElementById('transaction-list');
+            const totalSaldoEl = document.getElementById('total-saldo');
+            const totalMasukEl = document.getElementById('total-masuk');
+            const totalKeluarEl = document.getElementById('total-keluar');
+
+            let totalMasuk = 0;
+            let totalKeluar = 0;
+
+            if (transactions.length === 0) {
+                listContainer.innerHTML = '<div class="text-center py-10 text-slate-400 italic text-sm">Belum ada transaksi...</div>';
+            } else {
+                listContainer.innerHTML = '';
+                // Urutkan dari yang terbaru
+                [...transactions].reverse().forEach((t, index) => {
+                    if (t.type === 'masuk') totalMasuk += t.amount;
+                    else totalKeluar += t.amount;
+
+                    const card = document.createElement('div');
+                    card.className = "bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between";
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="${t.type === 'masuk' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} p-2 rounded-lg">
+                                <i data-lucide="${t.type === 'masuk' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-slate-800">${t.note}</p>
+                                <p class="text-[10px] text-slate-400">${t.date}</p>
+                            </div>
+                        </div>
+                        <p class="font-bold ${t.type === 'masuk' ? 'text-green-600' : 'text-red-600'}">
+                            ${t.type === 'masuk' ? '+' : '-'} ${formatRupiah(t.amount)}
+                        </p>
+                    `;
+                    listContainer.appendChild(card);
+                });
+                lucide.createIcons();
+            }
+
+            const saldo = totalMasuk - totalKeluar;
+            totalSaldoEl.innerText = formatRupiah(saldo);
+            totalMasukEl.innerText = formatRupiah(totalMasuk);
+            totalKeluarEl.innerText = formatRupiah(totalKeluar);
+            
+            localStorage.setItem('kas_omk_data', JSON.stringify(transactions));
+        }
+
+        document.getElementById('kas-form').onsubmit = (e) => {
+            e.preventDefault();
+            
+            const type = document.querySelector('input[name="type"]:checked').value;
+            const amount = parseInt(document.getElementById('amount').value);
+            const note = document.getElementById('note').value;
+            const date = new Date().toLocaleString('id-ID', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+            transactions.push({ type, amount, note, date });
+            updateUI();
+            
+            // Reset & Close
+            e.target.reset();
+            toggleModal();
+        };
+
+        function clearData() {
+            if (confirm("Apakah Anda yakin ingin menghapus SEMUA data kas?")) {
+                transactions = [];
+                updateUI();
+            }
+        }
+
+        // Initial Load
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
